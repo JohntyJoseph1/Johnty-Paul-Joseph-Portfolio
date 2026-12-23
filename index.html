@@ -65,6 +65,7 @@
     </button>
   </div>
   <div id="inspectBody"></div>
+  <div class="inspect-footer" id="inspectFooter" hidden></div>
 </aside>
 <div id="inspectBackdrop" aria-hidden="true"></div>
 <div id="navBackdrop" aria-hidden="true"></div>
@@ -113,7 +114,19 @@
     </div>
   </div>
 </div>
-<div id="lightbox"><img alt=""><p></p></div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Full screen mockup preview">
+  <button type="button" class="lb-close" id="lbClose" aria-label="Close preview" title="Close (Esc)">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>
+  </button>
+  <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Previous screen" title="Previous (←)">
+    <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13L5 8l5-5"/></svg>
+  </button>
+  <img alt="">
+  <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Next screen" title="Next (→)">
+    <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+  </button>
+  <div class="lb-meta"><span class="lb-count" id="lbCount"></span><p></p></div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script src="js/data.js"></script>

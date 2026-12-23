@@ -160,7 +160,7 @@
     '</div>';
   }
   function wireframe() {
-    return '<svg viewBox="0 0 640 250" width="100%" style="display:block"><rect width="640" height="250" fill="#fff"/><rect x="0" y="0" width="120" height="250" fill="#F2F0E7"/><rect x="18" y="22" width="60" height="9" rx="3" fill="#131313"/><rect x="18" y="52" width="80" height="7" rx="3" fill="#bbb"/><rect x="18" y="72" width="80" height="7" rx="3" fill="#D6F54A" stroke="#131313"/><rect x="18" y="92" width="80" height="7" rx="3" fill="#bbb"/><rect x="18" y="112" width="80" height="7" rx="3" fill="#bbb"/><rect x="146" y="22" width="150" height="26" rx="6" fill="#E4DCFF" stroke="#131313"/><rect x="310" y="22" width="320" height="26" rx="6" fill="#fff" stroke="#bbb"/><rect x="146" y="66" width="484" height="14" fill="#F2F0E7"/><g fill="#ddd"><rect x="146" y="90" width="484" height="12"/><rect x="146" y="110" width="484" height="12"/><rect x="146" y="130" width="360" height="12"/></g><rect x="146" y="158" width="150" height="72" rx="8" fill="#DCEBFF" stroke="#131313"/><rect x="312" y="158" width="150" height="72" rx="8" fill="#FFE3D2" stroke="#131313"/><path d="M482 214l22-30 22 14 24-34 22 12" fill="none" stroke="#131313" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    return '<svg viewBox="0 0 640 250" width="100%" style="display:block"><rect width="640" height="250" fill="#fff"/><rect x="0" y="0" width="120" height="250" fill="#F2F0E7"/><rect x="18" y="22" width="60" height="9" rx="3" fill="#27282D"/><rect x="18" y="52" width="80" height="7" rx="3" fill="#bbb"/><rect x="18" y="72" width="80" height="7" rx="3" fill="#D6F54A" stroke="#27282D"/><rect x="18" y="92" width="80" height="7" rx="3" fill="#bbb"/><rect x="18" y="112" width="80" height="7" rx="3" fill="#bbb"/><rect x="146" y="22" width="150" height="26" rx="6" fill="#E4DCFF" stroke="#27282D"/><rect x="310" y="22" width="320" height="26" rx="6" fill="#fff" stroke="#bbb"/><rect x="146" y="66" width="484" height="14" fill="#F2F0E7"/><g fill="#ddd"><rect x="146" y="90" width="484" height="12"/><rect x="146" y="110" width="484" height="12"/><rect x="146" y="130" width="360" height="12"/></g><rect x="146" y="158" width="150" height="72" rx="8" fill="#DCEBFF" stroke="#27282D"/><rect x="312" y="158" width="150" height="72" rx="8" fill="#FFE3D2" stroke="#27282D"/><path d="M482 214l22-30 22 14 24-34 22 12" fill="none" stroke="#27282D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
   function galleryHTML(g) {
     if (!g || !g.length) return '';
@@ -175,25 +175,56 @@
       return '<a class="btn' + (l.solid ? ' solid' : '') + '" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>';
     }).join('') + '</div>';
   }
+  function parseScreenMeta(caption, idx) {
+    var raw = String(caption || '');
+    var num = idx + 1 < 10 ? '0' + (idx + 1) : String(idx + 1);
+    var mNum = raw.match(/^\s*(\d+)\.\s*(.*)$/);
+    if (mNum) {
+      num = mNum[1].length < 2 ? '0' + mNum[1] : mNum[1];
+      raw = mNum[2];
+    }
+    var device = '';
+    var mDev = raw.match(/\(([^)]+)\)\s*$/);
+    if (mDev) {
+      device = mDev[1].trim();
+      raw = raw.slice(0, mDev.index).trim();
+    }
+    return { num: num, label: raw || caption || '', device: device };
+  }
   function showcaseHTML(pId, screens) {
     var initial = screens[0];
+    var total = screens.length;
     var stage = '<div class="stage" id="stage-' + esc(pId) + '">' +
       '<div class="stage-top">' +
         '<div class="stage-tag"><i class="dot"></i><span class="stage-caption">' + esc(initial.caption) + '</span></div>' +
-        '<button type="button" class="stage-expand" title="Inspect full resolution" aria-label="Inspect full size">' +
-          '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><span>Inspect</span>' +
-        '</button>' +
+        '<div class="stage-top-right">' +
+          '<span class="stage-counter" aria-live="polite">1 / ' + total + '</span>' +
+          '<button type="button" class="stage-expand" title="Open full screen preview" aria-label="Open full screen preview">' +
+            '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><span>Full view</span>' +
+          '</button>' +
+        '</div>' +
       '</div>' +
-      '<div class="stage-screen" role="region" aria-label="Project screen preview">' +
+      '<div class="stage-screen" role="region" aria-label="Project screen preview (click to open full view)">' +
+        '<button type="button" class="stage-nav prev" aria-label="Previous screen" title="Previous screen">' +
+          '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13L5 8l5-5"/></svg>' +
+        '</button>' +
         '<img class="stage-img" src="' + esc(initial.src) + '" alt="' + esc(initial.alt) + '">' +
+        '<button type="button" class="stage-nav next" aria-label="Next screen" title="Next screen">' +
+          '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>' +
+        '</button>' +
+        '<span class="stage-zoom-hint" aria-hidden="true">' +
+          '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14M7 5v4M5 7h4"/></svg>' +
+          '<span>Click to zoom</span>' +
+        '</span>' +
       '</div>' +
     '</div>';
 
     var thumbs = '<div class="stage-thumbs" data-for="stage-' + esc(pId) + '">' +
       screens.map(function (s, idx) {
+        var meta = parseScreenMeta(s.caption, idx);
         return '<button type="button" class="stage-thumb' + (idx === 0 ? ' is-active' : '') + '" data-idx="' + idx + '" data-src="' + esc(s.src) + '" data-caption="' + esc(s.caption) + '" data-alt="' + esc(s.alt) + '" aria-label="' + esc(s.caption) + '">' +
-          '<div class="thumb-preview"><img src="' + esc(s.src) + '" alt="' + esc(s.caption) + '"></div>' +
-          '<div class="thumb-meta"><span class="thumb-dot"></span><span class="thumb-cap">' + esc(s.caption) + '</span></div>' +
+          '<div class="thumb-preview"><span class="thumb-idx">' + esc(meta.num) + '</span><img src="' + esc(s.src) + '" alt="' + esc(meta.label) + '"></div>' +
+          '<div class="thumb-meta"><span class="thumb-cap">' + esc(meta.label) + '</span>' + (meta.device ? '<span class="thumb-dev">' + esc(meta.device) + '</span>' : '') + '</div>' +
         '</button>';
       }).join('') +
     '</div>';
@@ -712,9 +743,11 @@
 
   function renderInspect(id) {
     var body = document.getElementById('inspectBody');
+    var footer = document.getElementById('inspectFooter');
     var kicker = document.getElementById('inspectKickerText');
     var inspectEl = document.getElementById('inspect');
     if (!body) return;
+    if (footer) { footer.hidden = true; footer.innerHTML = ''; }
 
     if (!id) {
       if (kicker) kicker.textContent = 'Inspect';
@@ -774,12 +807,13 @@
         var modulesTitle = p.id === 'hr' ? '11-Module Workforce Directory' : (p.id === 'toshiv' ? 'System Modules & Pipelines' : 'System Architecture Modules');
         var modulesHTML = '<div class="d-sh"><span class="d-sh-num">01</span><span>' + esc(modulesTitle) + '</span></div>' +
           '<div class="d-modules-list">' +
-            p.modules.map(function (m) {
+            p.modules.map(function (m, idx) {
+              var numStr = m.num || (idx + 1 < 10 ? '0' + (idx + 1) : String(idx + 1));
               return '<div class="d-module-item">' +
                 '<div class="d-mi-icon" aria-hidden="true">' + moduleIcon(m) + '</div>' +
                 '<div class="d-mi-body">' +
                   '<div class="d-mi-header">' +
-                    '<span class="d-mi-name">' + esc(m.name) + '</span>' +
+                    '<span class="d-mi-name-wrap"><span class="d-mi-num">' + esc(numStr) + '</span><span class="d-mi-name">' + esc(m.name) + '</span></span>' +
                     '<span class="d-mi-tag">' + esc(m.tag) + '</span>' +
                   '</div>' +
                   '<p class="d-mi-desc">' + esc(m.desc) + '</p>' +
@@ -896,6 +930,22 @@
         igoBtn.addEventListener('click', function () {
           var bb = bounds(document.getElementById(id));
           flyTo(bb.x, bb.y, bb.w, bb.h);
+        });
+      }
+      if (footer && D.projects.length > 1) {
+        var pIdx = D.projects.indexOf(projectObj);
+        var prevProj = pIdx > 0 ? D.projects[pIdx - 1] : null;
+        var nextProj = pIdx < D.projects.length - 1 ? D.projects[pIdx + 1] : null;
+        footer.innerHTML =
+          '<button class="if-nav-btn" type="button" data-cs-nav="' + (prevProj ? 'f-' + esc(prevProj.id) : '') + '"' + (prevProj ? '' : ' disabled') + '>← Prev</button>' +
+          '<span class="if-count">Case ' + (pIdx + 1) + ' / ' + D.projects.length + '</span>' +
+          '<button class="if-nav-btn" type="button" data-cs-nav="' + (nextProj ? 'f-' + esc(nextProj.id) : '') + '"' + (nextProj ? '' : ' disabled') + '>Next →</button>';
+        footer.hidden = false;
+        footer.querySelectorAll('[data-cs-nav]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var targetFrame = btn.getAttribute('data-cs-nav');
+            if (targetFrame) select(targetFrame, !isSimple());
+          });
         });
       }
       return;
@@ -1257,15 +1307,50 @@
   function reguard() { guards.forEach(function (g) { g.style.display = 'flex'; }); }
 
   /* lightbox for gallery mockups & stage */
-  var lb = document.getElementById('lightbox'), lbImg = lb.querySelector('img'), lbCap = lb.querySelector('p');
-  function openLightbox(src, cap) {
+  var lb = document.getElementById('lightbox'), lbImg = lb ? lb.querySelector('img') : null,
+      lbCap = lb ? lb.querySelector('p') : null, lbCount = document.getElementById('lbCount'),
+      lbPrev = document.getElementById('lbPrev'), lbNext = document.getElementById('lbNext'),
+      lbClose = document.getElementById('lbClose');
+  var lbItems = [], lbIndex = 0;
+
+  function renderLightboxItem() {
+    if (!lb || !lbImg || !lbItems.length) return;
+    var item = lbItems[lbIndex];
+    lbImg.src = item.src;
+    lbImg.alt = item.cap || '';
+    if (lbCap) lbCap.textContent = item.cap || '';
+    var multi = lbItems.length > 1;
+    if (lbCount) lbCount.textContent = multi ? ((lbIndex + 1) + ' / ' + lbItems.length) : '';
+    if (lbPrev) lbPrev.hidden = !multi;
+    if (lbNext) lbNext.hidden = !multi;
+  }
+  function openLightbox(src, cap, items, startIdx) {
     if (!lb || !lbImg) return;
-    lbImg.src = src;
-    lbCap.textContent = cap || '';
+    if (items && items.length) {
+      lbItems = items;
+      lbIndex = Math.max(0, Math.min(startIdx || 0, items.length - 1));
+    } else {
+      lbItems = [{ src: src, cap: cap || '' }];
+      lbIndex = 0;
+    }
+    renderLightboxItem();
     lb.classList.add('open');
   }
+  function stepLightbox(delta) {
+    if (lbItems.length < 2) return;
+    lbIndex = (lbIndex + delta + lbItems.length) % lbItems.length;
+    renderLightboxItem();
+  }
   function closeLightbox() { if (lb) lb.classList.remove('open'); }
-  if (lb) lb.addEventListener('click', closeLightbox);
+  if (lb) lb.addEventListener('click', function (e) { if (e.target === lb) closeLightbox(); });
+  if (lbClose) lbClose.addEventListener('click', function (e) { e.stopPropagation(); closeLightbox(); });
+  if (lbPrev) lbPrev.addEventListener('click', function (e) { e.stopPropagation(); stepLightbox(-1); });
+  if (lbNext) lbNext.addEventListener('click', function (e) { e.stopPropagation(); stepLightbox(1); });
+  document.addEventListener('keydown', function (e) {
+    if (!lb || !lb.classList.contains('open')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); stepLightbox(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); stepLightbox(-1); }
+  }, true);
   [].forEach.call(document.querySelectorAll('[data-lightbox]'), function (b) {
     b.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -1278,20 +1363,25 @@
     var stageId = thumbsContainer.dataset.for;
     var stage = document.getElementById(stageId);
     if (!stage) return;
+    var thumbBtns = [].slice.call(thumbsContainer.querySelectorAll('.stage-thumb'));
     var stageImg = stage.querySelector('.stage-img');
     var stageCap = stage.querySelector('.stage-caption');
+    var stageCounter = stage.querySelector('.stage-counter');
     var stageExpand = stage.querySelector('.stage-expand');
     var stageScreen = stage.querySelector('.stage-screen');
-    var currentSrc = stageImg ? stageImg.getAttribute('src') : '';
-    var currentCap = stageCap ? stageCap.textContent : '';
+    var stagePrev = stage.querySelector('.stage-nav.prev');
+    var stageNext = stage.querySelector('.stage-nav.next');
+    var items = thumbBtns.map(function (b) { return { src: b.dataset.src, cap: b.dataset.caption }; });
+    var currentIdx = 0;
 
     function activate(thumbBtn) {
       if (thumbBtn.classList.contains('is-active')) return;
       var newSrc = thumbBtn.dataset.src;
       var newCap = thumbBtn.dataset.caption;
       var newAlt = thumbBtn.dataset.alt;
+      currentIdx = thumbBtns.indexOf(thumbBtn);
 
-      [].forEach.call(thumbsContainer.querySelectorAll('.stage-thumb'), function (btn) {
+      thumbBtns.forEach(function (btn) {
         btn.classList.remove('is-active');
       });
       thumbBtn.classList.add('is-active');
@@ -1304,31 +1394,52 @@
           stageImg.alt = newAlt;
         }
         if (stageCap) stageCap.textContent = newCap;
-        currentSrc = newSrc;
-        currentCap = newCap;
+        if (stageCounter) stageCounter.textContent = (currentIdx + 1) + ' / ' + thumbBtns.length;
         stage.classList.remove('is-animating');
       }, 140);
     }
 
-    [].forEach.call(thumbsContainer.querySelectorAll('.stage-thumb'), function (btn) {
+    thumbBtns.forEach(function (btn) {
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
         activate(btn);
       });
     });
 
+    if (stagePrev) {
+      stagePrev.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var nextIdx = (currentIdx - 1 + thumbBtns.length) % thumbBtns.length;
+        activate(thumbBtns[nextIdx]);
+      });
+    }
+    if (stageNext) {
+      stageNext.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var nextIdx = (currentIdx + 1) % thumbBtns.length;
+        activate(thumbBtns[nextIdx]);
+      });
+    }
+
     if (stageExpand) {
       stageExpand.addEventListener('click', function (e) {
         e.stopPropagation();
-        openLightbox(currentSrc, currentCap);
+        openLightbox(items[currentIdx].src, items[currentIdx].cap, items, currentIdx);
       });
     }
     if (stageScreen) {
+      var sx = 0, sy = 0, sDown = false;
+      stageScreen.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('.stage-nav')) return;
+        sx = e.clientX; sy = e.clientY; sDown = true;
+      });
       stageScreen.addEventListener('click', function (e) {
-        if (isSimple()) {
-          e.stopPropagation();
-          openLightbox(currentSrc, currentCap);
-        }
+        if (e.target.closest('.stage-nav')) return;
+        var moved = sDown ? Math.hypot(e.clientX - sx, e.clientY - sy) : 0;
+        sDown = false;
+        if (moved > 6) return;
+        e.stopPropagation();
+        openLightbox(items[currentIdx].src, items[currentIdx].cap, items, currentIdx);
       });
     }
   });
